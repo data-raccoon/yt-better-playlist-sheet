@@ -1,0 +1,41 @@
+{
+  "generatedAt": "2026-12-01T16:32:58.468Z",
+  "pages": {
+    "home": {
+      "status": 200,
+      "markers": 20
+    },
+    "watch": {
+      "status": 200,
+      "markers": 22
+    },
+    "shorts": {
+      "status": 200,
+      "markers": 20
+    }
+  },
+  "markers": [
+    "yt-desktop-body-width",
+    "yt-desktop-config",
+    "yt-desktop-ready",
+    "yt-desktop-remove-placeholder",
+    "yt-desktop-set-player-size",
+    "yt-desktop-spf-config",
+    "yt-icons-ext",
+    "yt-live-comments",
+    "yt-logo-red-svg",
+    "yt-logo-red-updated-svg",
+    "yt-logo-svg",
+    "yt-logo-updated-svg",
+    "yt-ringo2-red-svg",
+    "yt-ringo2-svg",
+    "yt-sys-color-baseline",
+    "ytd-app",
+    "ytd-default-promo-panel-renderer-inline-playback-renderer",
+    "ytd-handles-claiming-video-item-renderer",
+    "ytd-masthead",
+    "ytd-searchbox-spt",
+    "ytd-sponsorships-offer-with-video-renderer",
+    "ytd-topbar-logo-renderer"
+  ]
+}

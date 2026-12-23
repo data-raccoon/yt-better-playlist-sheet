@@ -1,0 +1,9 @@
+work/
+*.log
+node_modules/
+
+# The private key fixes the extension ID but must never be published.
+# The public key is embedded in extension/manifest.json ("key").
+extension/private-key.pem
+extension/public-key.b64
+dist/
