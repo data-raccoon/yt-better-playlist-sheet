@@ -30,7 +30,7 @@ and no extra permissions.
 1. Open `edge://extensions`.
 2. Enable **Developer mode** (toggle at the bottom left).
 3. Click **Load unpacked** and select the `extension/` folder of this
-   initiative (or extract a release zip first).
+   repo (or extract a release zip first).
 4. Open any YouTube video, click **Save**, and type in the search box at the
    top of the dialog.
 

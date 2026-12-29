@@ -16,7 +16,7 @@ If you see `v` lower than the released version, the extension was not reloaded
 
 ## Autodetection inputs
 
-Before starting, run `node canary.mjs` in the initiative directory. If it
+Before starting, run `node canary.mjs` in the repo root. If it
 prints ALERT, YouTube changed its markup since the last baseline — record the
 missing markers in Notes and continue with the full checklist (not just the
 changed area). After a green release, re-baseline with

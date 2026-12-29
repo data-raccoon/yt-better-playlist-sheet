@@ -1,6 +1,6 @@
 # Builds a distributable zip of the extension into dist\.
 # Usage:
-#   Set-Location "C:\Users\stevr\OneDrive\1 - Project\2026 AI-Learn\initiatives\yt-lists"
+#   Set-Location "C:\git\yt-better-playlist-sheet"
 #   .\package.ps1
 $ErrorActionPreference = "Stop"
 
