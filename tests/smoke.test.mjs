@@ -31,8 +31,6 @@ assert.ok(
 for (const needle of [
   "ytl-filter",
   "ytd-add-to-playlist-renderer",
-  "ytl-sortbar",
-  "ytl-badge",
   "__ytlContentLoaded",
   "MutationObserver",
 ]) {

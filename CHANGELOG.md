@@ -4,6 +4,17 @@ All notable changes to the YT Lists extension are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/); versions follow
 [SemVer](https://semver.org/).
 
+## [3.0.0]
+
+- Search only: the extension now adds the search box to the "Save to…" dialog
+  and changes nothing else. Removed the local checkmark flip, the automatic
+  re-open after ticking, the own/subscribed badges and Show filter on
+  `/playlists`, and the red layout-changed toasts.
+- Escape and Tab pressed in the search box now reach YouTube, so Escape closes
+  the dialog as usual.
+- Rows are hidden through an attribute instead of inline styles, and leftovers
+  are removed when YouTube reuses the sheet for another menu.
+
 ## [2.1.3]
 
 - Fixed the re-open never firing (`re-open: saveBtn=false`): the Save button's

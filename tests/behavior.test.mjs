@@ -15,6 +15,7 @@ const readme = readFileSync(join(root, "README.md"), "utf8");
 const packagePs1 = readFileSync(join(root, "package.ps1"), "utf8");
 const gitignore = readFileSync(join(root, ".gitignore"), "utf8");
 
+const shown = (el) => el.ownerDocument.defaultView.getComputedStyle(el).display !== "none";
 const tick = () => new Promise((r) => setTimeout(r, 0));
 
 function makeDom(bodyHtml, url) {
@@ -45,89 +46,8 @@ test("save dialog gets a searchable filter that hides non-matching rows", async 
   input.value = "rock";
   input.dispatchEvent(new dom.window.Event("input", { bubbles: true }));
   const rows = dialog.querySelectorAll("ytd-playlist-row-renderer");
-  assert.equal(rows[0].style.display, "", "matching row stays visible");
-  assert.equal(rows[1].style.display, "none", "non-matching row hidden");
-  dom.window.close();
-});
-
-test("row click flips the icon locally, passes the event to YouTube, makes no API call", async () => {
-  const dom = makeDom("", "https://www.youtube.com/watch?v=VID123");
-  let fetchCalls = 0;
-  dom.window.fetch = async () => { fetchCalls++; return { ok: true }; };
-  const doc = dom.window.document;
-  doc.body.insertAdjacentHTML(
-    "beforeend",
-    `<ytd-add-to-playlist-renderer>
-      <ytd-playlist-row-renderer><a href="https://www.youtube.com/playlist?list=PL1">Rock</a></ytd-playlist-row-renderer>
-    </ytd-add-to-playlist-renderer>`
-  );
-  await tick();
-  const dialog = doc.querySelector("ytd-add-to-playlist-renderer");
-  const row = dialog.querySelector("ytd-playlist-row-renderer");
-  let reachedDocument = false;
-  doc.addEventListener("click", () => (reachedDocument = true));
-
-  row.dispatchEvent(new dom.window.MouseEvent("click", { bubbles: true, cancelable: true }));
-  await tick();
-  assert.ok(row.classList.contains("ytl-checked"), "icon flipped locally at once");
-  assert.equal(row.getAttribute("aria-checked"), "true");
-  assert.ok(reachedDocument, "event NOT swallowed — YouTube handles the toggle natively");
-  assert.equal(fetchCalls, 0, "no API call from the extension");
-
-  row.dispatchEvent(new dom.window.MouseEvent("click", { bubbles: true, cancelable: true }));
-  await tick();
-  assert.ok(!row.classList.contains("ytl-checked"), "second click flips back (next action = opposite)");
-  assert.ok(dialog.isConnected, "sheet stays open in this simulation");
-  dom.window.close();
-});
-
-test("overview no longer injects a sort control (YouTube has native sort)", async () => {
-  const dom = makeDom(
-    `<div id="contents">
-      <ytd-playlist-renderer><a id="video-title" title="Beta">Beta</a> 12 videos</ytd-playlist-renderer>
-      <ytd-playlist-renderer><a id="video-title" title="Alpha">Alpha</a> 5 videos</ytd-playlist-renderer>
-    </div>`,
-    "https://www.youtube.com/playlists"
-  );
-  const doc = dom.window.document;
-  await tick();
-
-  const bar = doc.querySelector(".ytl-sortbar");
-  assert.ok(bar, "toolbar injected (for Show filter)");
-  const selects = bar.querySelectorAll("select");
-  assert.equal(selects.length, 1, "exactly one select: Show only, no Sort");
-  const options = Array.from(selects[0].options).map((o) => o.value);
-  assert.deepEqual(options, ["all", "own", "subscribed"]);
-  const titles = () =>
-    Array.from(doc.querySelectorAll("ytd-playlist-renderer a#video-title")).map((a) =>
-      a.getAttribute("title")
-    );
-  assert.deepEqual(titles(), ["Beta", "Alpha"], "YouTube's own order untouched");
-  dom.window.close();
-});
-
-test("tiles are badged own/subscribed and the Show filter hides others", async () => {
-  const dom = makeDom(
-    `<div id="contents">
-      <ytd-playlist-renderer><ytd-menu-renderer></ytd-menu-renderer><a id="video-title" title="Mine">Mine</a> 3 videos</ytd-playlist-renderer>
-      <ytd-playlist-renderer><a id="video-title" title="Theirs">Theirs</a> 9 videos</ytd-playlist-renderer>
-    </div>`,
-    "https://www.youtube.com/playlists"
-  );
-  const doc = dom.window.document;
-  await tick();
-
-  const [own, sub] = doc.querySelectorAll("ytd-playlist-renderer");
-  assert.ok(own.classList.contains("ytl-own"), "tile with menu = own");
-  assert.equal(own.querySelector(".ytl-badge").textContent, "own");
-  assert.ok(sub.classList.contains("ytl-sub"), "tile without menu = subscribed");
-  assert.equal(sub.querySelector(".ytl-badge").textContent, "subscribed");
-
-  const showSelect = doc.querySelectorAll(".ytl-sortbar select")[0];
-  showSelect.value = "own";
-  showSelect.dispatchEvent(new dom.window.Event("change", { bubbles: true }));
-  assert.equal(own.style.display, "", "own tile visible");
-  assert.equal(sub.style.display, "none", "subscribed tile hidden");
+  assert.ok(shown(rows[0]), "matching row stays visible");
+  assert.ok(!shown(rows[1]), "non-matching row hidden");
   dom.window.close();
 });
 
@@ -148,8 +68,8 @@ test("generic detection: role=dialog with playlist text gets the filter even wit
   input.value = "jazz";
   input.dispatchEvent(new dom.window.Event("input", { bubbles: true }));
   const items = dialog.querySelectorAll('[role="menuitem"]');
-  assert.equal(items[0].style.display, "none", "Rock hidden");
-  assert.equal(items[1].style.display, "", "Jazz visible");
+  assert.ok(!shown(items[0]), "Rock hidden");
+  assert.ok(shown(items[1]), "Jazz visible");
   dom.window.close();
 });
 
@@ -173,69 +93,8 @@ test("2026 sheet UI: yt-sheet-view-model with toggleable rows gets the filter", 
   input.value = "rock";
   input.dispatchEvent(new dom.window.Event("input", { bubbles: true }));
   const rows = sheet.querySelectorAll("toggleable-list-item-view-model");
-  assert.equal(rows[0].style.display, "", "Rock visible");
-  assert.equal(rows[1].style.display, "none", "Jazz hidden");
-  dom.window.close();
-});
-
-test("pointerdown flips once; the follow-up click does not double-flip", async () => {
-  const dom = makeDom("", "https://www.youtube.com/watch?v=VID123");
-  const doc = dom.window.document;
-  doc.body.insertAdjacentHTML(
-    "beforeend",
-    `<ytd-add-to-playlist-renderer>
-      <ytd-playlist-row-renderer><a href="https://www.youtube.com/playlist?list=PL9">Rock</a></ytd-playlist-row-renderer>
-    </ytd-add-to-playlist-renderer>`
-  );
-  await tick();
-  const dialog = doc.querySelector("ytd-add-to-playlist-renderer");
-  const row = doc.querySelector("ytd-playlist-row-renderer");
-  row.dispatchEvent(new dom.window.MouseEvent("pointerdown", { bubbles: true, cancelable: true }));
-  assert.ok(row.classList.contains("ytl-checked"), "flipped on pointerdown");
-  row.dispatchEvent(new dom.window.MouseEvent("click", { bubbles: true, cancelable: true }));
-  await tick();
-  assert.ok(row.classList.contains("ytl-checked"), "click did not flip back (no double toggle)");
-  assert.ok(dialog.isConnected, "sheet stays open");
-  dom.window.close();
-});
-
-test("re-open re-clicks the exact Save element the user used (even if aria-label is on a wrapper)", async () => {
-  const dom = makeDom(
-    `<yt-button-shape aria-label="Save to playlist"><button>Save</button></yt-button-shape>`,
-    "https://www.youtube.com/watch?v=VID123"
-  );
-  const doc = dom.window.document;
-  let saveClicks = 0;
-  doc.querySelector("button").addEventListener("click", () => saveClicks++);
-  // User clicks the wrapper (aria-label lives on yt-button-shape, not the button).
-  doc.querySelector("yt-button-shape").dispatchEvent(new dom.window.MouseEvent("click", { bubbles: true, cancelable: true }));
-  doc.body.insertAdjacentHTML("beforeend", DIALOG_HTML);
-  await tick();
-  const dialog = doc.querySelector("ytd-add-to-playlist-renderer");
-  dialog.querySelector("ytd-playlist-row-renderer").dispatchEvent(
-    new dom.window.MouseEvent("click", { bubbles: true, cancelable: true })
-  );
-  dialog.remove();
-  await new Promise((r) => setTimeout(r, 2600));
-  assert.ok(saveClicks >= 1, "remembered Save element was re-clicked");
-  dom.window.close();
-});
-
-test("if YouTube closes the sheet after a toggle, Save is re-clicked after the delay", async () => {
-  const dom = makeDom(`<button aria-label="Save to playlist">Save</button>`, "https://www.youtube.com/watch?v=VID123");
-  const doc = dom.window.document;
-  let saveClicks = 0;
-  doc.querySelector("button").addEventListener("click", () => saveClicks++);
-  doc.body.insertAdjacentHTML("beforeend", DIALOG_HTML);
-  await tick();
-  const dialog = doc.querySelector("ytd-add-to-playlist-renderer");
-  const row = dialog.querySelector("ytd-playlist-row-renderer");
-  row.dispatchEvent(new dom.window.MouseEvent("click", { bubbles: true, cancelable: true }));
-  dialog.remove(); // YouTube closed the sheet
-  await new Promise((r) => setTimeout(r, 300));
-  assert.equal(saveClicks, 0, "no instant re-open — YT needs time to register");
-  await new Promise((r) => setTimeout(r, 2200));
-  assert.ok(saveClicks >= 1, "Save re-clicked after the delay to re-open (poller caught the close)");
+  assert.ok(shown(rows[0]), "Rock visible");
+  assert.ok(!shown(rows[1]), "Jazz hidden");
   dom.window.close();
 });
 
@@ -323,37 +182,102 @@ test("save sheet detected by header even before its rows render", async () => {
   input.value = "jazz";
   input.dispatchEvent(new dom.window.Event("input", { bubbles: true }));
   const rows = sheet.querySelectorAll("toggleable-list-item-view-model");
-  assert.equal(rows[0].style.display, "none");
-  assert.equal(rows[1].style.display, "");
+  assert.ok(!shown(rows[0]));
+  assert.ok(shown(rows[1]));
   dom.window.close();
 });
 
-test("self-diagnostic warns when Save is clicked but no dialog is detected", async () => {
+test("ticking and closing are left to YouTube: no row changes, no re-open, no toast", async () => {
   const dom = makeDom(`<button aria-label="Save to playlist">Save</button>`, "https://www.youtube.com/watch?v=x");
   const doc = dom.window.document;
+  let saveClicks = 0;
+  let rowEvents = 0;
+  const save = doc.querySelector("button");
+  save.addEventListener("click", () => saveClicks++);
+  save.click();
+  doc.body.insertAdjacentHTML("beforeend", DIALOG_HTML);
   await tick();
-  doc.querySelector("button").dispatchEvent(new dom.window.MouseEvent("click", { bubbles: true }));
-  await new Promise((r) => setTimeout(r, 3200));
-  const toast = doc.querySelector(".ytl-toast");
-  assert.ok(toast, "toast shown for undetected dialog");
-  assert.ok(/save-dialog detection/.test(toast.textContent));
+  const dialog = doc.querySelector("ytd-add-to-playlist-renderer");
+  const row = dialog.querySelector("ytd-playlist-row-renderer");
+  const before = row.outerHTML;
+  for (const type of ["pointerdown", "click"]) {
+    doc.addEventListener(type, () => rowEvents++);
+    row.dispatchEvent(new dom.window.MouseEvent(type, { bubbles: true, cancelable: true }));
+  }
+  assert.equal(rowEvents, 2, "row events reach YouTube");
+  assert.equal(row.outerHTML, before, "row untouched by the extension");
+  dialog.remove(); // YouTube closes the sheet
+  await new Promise((r) => setTimeout(r, 3500)); // 2.x re-opened after 1.5 s and warned after 3 s
+  assert.equal(saveClicks, 1, "Save never re-clicked");
+  assert.equal(doc.querySelector(".ytl-toast"), null, "no toast");
   dom.window.close();
 });
 
-test("self-diagnostic warns when the save dialog has no recognizable rows", async () => {
+test("playlist overview is left untouched", async () => {
+  const dom = makeDom(
+    `<div id="contents"><ytd-playlist-renderer><ytd-menu-renderer></ytd-menu-renderer>Mine</ytd-playlist-renderer></div>`,
+    "https://www.youtube.com/playlists"
+  );
+  const body = dom.window.document.body;
+  const before = body.innerHTML;
+  body.append(dom.window.document.createElement("p"));
+  await tick();
+  assert.equal(body.innerHTML, before + "<p></p>");
+  dom.window.close();
+});
+
+test("clearing the search keeps rows YouTube itself hid hidden", async () => {
   const dom = makeDom("", "https://www.youtube.com/watch?v=x");
   const doc = dom.window.document;
-  // Dialog exists but its rows use unknown markup -> layout changed.
+  doc.body.insertAdjacentHTML("beforeend", DIALOG_HTML);
+  const rows = doc.querySelectorAll("ytd-playlist-row-renderer");
+  rows[1].style.display = "none";
+  await tick();
+  const input = doc.querySelector("input.ytl-filter");
+  for (const value of ["rock", ""]) {
+    input.value = value;
+    input.dispatchEvent(new dom.window.Event("input", { bubbles: true }));
+  }
+  assert.ok(shown(rows[0]));
+  assert.ok(!shown(rows[1]), "still hidden by YouTube");
+  dom.window.close();
+});
+
+test("typing is kept from YouTube shortcuts; Escape and Tab pass through", async () => {
+  const dom = makeDom("", "https://www.youtube.com/watch?v=x");
+  const doc = dom.window.document;
+  doc.body.insertAdjacentHTML("beforeend", DIALOG_HTML);
+  await tick();
+  const seen = [];
+  doc.addEventListener("keydown", (e) => seen.push(e.key));
+  for (const key of ["f", "k", "Escape", "Tab"]) {
+    doc.querySelector("input.ytl-filter").dispatchEvent(
+      new dom.window.KeyboardEvent("keydown", { key, bubbles: true })
+    );
+  }
+  assert.deepEqual(seen, ["Escape", "Tab"]);
+  dom.window.close();
+});
+
+test("a sheet reused for another menu loses the search box and row hiding", async () => {
+  const dom = makeDom("", "https://www.youtube.com/watch?v=x");
+  const doc = dom.window.document;
   doc.body.insertAdjacentHTML(
     "beforeend",
-    `<ytd-add-to-playlist-renderer><div>something new</div></ytd-add-to-playlist-renderer>`
+    `<yt-sheet-view-model><toggleable-list-item-view-model><yt-list-item-view-model>Rock</yt-list-item-view-model></toggleable-list-item-view-model></yt-sheet-view-model>`
   );
   await tick();
-  assert.ok(!doc.querySelector(".ytl-toast"), "no warning yet — rows may still be rendering");
-  await new Promise((r) => setTimeout(r, 5200));
-  const toast = doc.querySelector(".ytl-toast");
-  assert.ok(toast, "warning toast shown after the re-check delay");
-  assert.ok(/save-dialog filter/.test(toast.textContent), "toast names the broken feature");
+  const input = doc.querySelector("input.ytl-filter");
+  input.value = "zzz";
+  input.dispatchEvent(new dom.window.Event("input", { bubbles: true }));
+  const row = doc.querySelector("toggleable-list-item-view-model");
+  assert.ok(!shown(row));
+  const parent = row.parentElement;
+  row.remove();
+  parent.insertAdjacentHTML("beforeend", "<yt-list-item-view-model data-ytl-hidden>Share</yt-list-item-view-model>");
+  await tick();
+  assert.equal(doc.querySelector("input.ytl-filter"), null);
+  assert.ok(shown(doc.querySelector("yt-list-item-view-model")));
   dom.window.close();
 });
 

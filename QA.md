@@ -10,9 +10,7 @@ release in the sign-off log at the bottom.
 The content script logs tagged `[yt-lists]` lines to the page console and logs
 its version on load. To collect them: on a YouTube tab open DevTools (F12) →
 Console, filter for `[yt-lists]`, then click Save and tick a playlist. Paste
-the lines when reporting. Expected on a healthy toggle: `v<version> loaded`,
-`row toggle: flipped=true/false`, and if the sheet closed:
-`sheet closed after toggle — scheduling re-open` then `re-open: saveBtn=true`.
+the lines when reporting. Expected: `v<version> loaded` and nothing else.
 If you see `v` lower than the released version, the extension was not reloaded
 (edge://extensions → Reload).
 
@@ -42,21 +40,15 @@ artifact is what gets validated.
 |---|---|---|---|---|---|
 | 1 | Install | `edge://extensions` → Developer mode → Load unpacked → extracted extension folder | Extension loads, no errors, ID matches previous release | | |
 | 2 | Save dialog filter | Open any video → Save | Filter input appears at top of dialog, autofocused (regardless of the dialog's tag name) | | |
-| 2a | Self-diagnostic | With the extension disabled or selectors broken, click Save | If no dialog is detected, a red toast appears naming the feature (this proves the warning works) | | |
 | 3 | Save dialog filter | Type a string matching some playlists | Only matching rows visible; clearing restores all | | |
 | 4 | Save dialog filter | Type while YouTube shortcuts would fire (e.g. `f`, `k`) | Page does not react; only the filter changes | | |
-| 5 | Owned toggle | Tick a playlist checkbox | Checkmark flips instantly, sheet stays open (no close/re-open wait) | | |
-| 6 | Owned toggle | Tick a second, third playlist quickly | Each flips instantly; sheet stays open; all applied | | |
-| 7 | Owned toggle | Click a ticked playlist again | Checkmark clears (remove action sent) | | |
-| 8 | Owned toggle | Reload the video page afterwards | Saved state on the server matches the ticks (no stale state) | | |
-| 9 | Close | Close via X / Escape / click outside | Sheet closes normally | | |
-| 10 | Overview | `youtube.com/playlists` | YouTube's own native sort works; our extension injects no sort control (removed in 1.1.0) | | |
-| 11 | Badges | `youtube.com/playlists` | Every tile has an "own" (blue) or "subscribed" (gray) badge | | |
-| 12 | Badges | Spot-check 3 badges against reality (open the playlist, check whether you can edit it) | Badge matches actual ownership | | |
-| 13 | Show filter | Show = Own / Subscribed / All | Grid shows only the selected kind; persists on reload | | |
-| 14 | Privacy | DevTools → Network on youtube.com with extension active; also `edge://extensions` → Details → "Inspect views" console | Zero requests to non-YouTube hosts; no console errors | | |
-| 15 | Fail-silent | Temporarily break one selector (e.g. rename `ytd-add-to-playlist-renderer` in a local copy), load, use YouTube normally | No console errors; YouTube behaves 100% default; other features unaffected if their selectors still match | | |
-| 16 | SPA navigation | Navigate video → playlists → video without reload | Filter and badges re-apply on each page | | |
+| 5 | Native ticking | Tick and untick playlists, with and without a search | Same as with the extension disabled (including whether the dialog closes) | | |
+| 6 | Native ticking | Reload the video page afterwards | Saved state matches the ticks | | |
+| 7 | Close | Close via X / Escape (also from the search box) / click outside | Dialog closes and stays closed | | |
+| 8 | Other menus | Open the "…" menu, also right after using Save | No search box, no missing entries | | |
+| 9 | Overview | `youtube.com/playlists` | No badges or extra controls | | |
+| 10 | Privacy | DevTools → Network and Console on youtube.com | No requests from the extension; no console errors from it | | |
+| 11 | SPA navigation | Navigate video → playlists → another video without reload, click Save | Search box appears, empty | | |
 
 ## Known-acceptable degradations
 

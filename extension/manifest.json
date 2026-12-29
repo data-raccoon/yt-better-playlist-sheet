@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "YT Lists — searchable save widget",
-  "version": "2.1.3",
-  "description": "Searchable stay-open 'Save to playlist' dialog, plus sorting and own/subscribed badges on the playlist overview.",
+  "version": "3.0.0",
+  "description": "Adds a search box to YouTube's 'Save to playlist' dialog. Changes nothing else.",
   "content_scripts": [
     {
       "matches": [
