@@ -1,4 +1,4 @@
-// YT Lists canary — autodetects YouTube layout changes.
+// YT Better Playlist Sheet canary — autodetects YouTube layout changes.
 //
 // Fetches public YouTube pages, extracts custom-element markers (ytd-*, yt-*),
 // and diffs them against the committed baseline (canary-baseline.json).

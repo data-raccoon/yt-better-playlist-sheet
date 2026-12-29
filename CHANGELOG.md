@@ -1,8 +1,18 @@
 # Changelog
 
-All notable changes to the YT Lists extension are documented here.
+All notable changes to the YT Better Playlist Sheet extension are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/); versions follow
 [SemVer](https://semver.org/).
+
+## [3.0.2]
+
+- Fixed the search box appearing late: it now shows as soon as YouTube reveals
+  the dialog, instead of waiting for the next unrelated page change.
+
+## [3.0.1]
+
+- Renamed from "YT Lists" to "YT Better Playlist Sheet". The extension ID is
+  unchanged, and so is the behavior.
 
 ## [3.0.0]
 

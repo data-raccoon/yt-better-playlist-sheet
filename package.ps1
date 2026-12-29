@@ -11,7 +11,7 @@ $manifest = Get-Content (Join-Path $ext "manifest.json") -Raw | ConvertFrom-Json
 $version = $manifest.version
 
 New-Item -ItemType Directory -Force -Path $dist | Out-Null
-$zip = Join-Path $dist "yt-lists-$version.zip"
+$zip = Join-Path $dist "yt-better-playlist-sheet-$version.zip"
 
 # Stage a clean copy so the private key and build artifacts never ship.
 $stage = Join-Path $dist "stage"

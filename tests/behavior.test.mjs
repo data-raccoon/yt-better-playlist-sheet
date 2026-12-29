@@ -259,6 +259,30 @@ test("typing is kept from YouTube shortcuts; Escape and Tab pass through", async
   dom.window.close();
 });
 
+test("search box appears as soon as a pre-filled hidden popup is revealed, every time", async () => {
+  const dom = makeDom("", "https://www.youtube.com/watch?v=x");
+  const doc = dom.window.document;
+  doc.body.insertAdjacentHTML(
+    "beforeend",
+    `<ytd-popup-container><tp-yt-iron-dropdown style="display: none"><yt-sheet-view-model>
+      <toggleable-list-item-view-model>Rock</toggleable-list-item-view-model>
+    </yt-sheet-view-model></tp-yt-iron-dropdown></ytd-popup-container>`
+  );
+  await tick();
+  const dropdown = doc.querySelector("tp-yt-iron-dropdown");
+  for (let i = 0; i < 2; i++) {
+    dropdown.style.display = ""; // revealed by style alone, no nodes added
+    await tick();
+    const input = doc.querySelector("input.ytl-filter");
+    assert.ok(input, `search box present on opening ${i + 1}`);
+    assert.equal(input.value, "", "starts empty");
+    input.value = "zzz";
+    dropdown.style.display = "none";
+    await tick();
+  }
+  dom.window.close();
+});
+
 test("a sheet reused for another menu loses the search box and row hiding", async () => {
   const dom = makeDom("", "https://www.youtube.com/watch?v=x");
   const doc = dom.window.document;

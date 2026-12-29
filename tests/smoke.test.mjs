@@ -1,4 +1,4 @@
-// Dependency-free smoke test for the YT Lists extension.
+// Dependency-free smoke test for the YT Better Playlist Sheet extension.
 // Run: node tests/smoke.test.mjs
 import { readFileSync, existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";

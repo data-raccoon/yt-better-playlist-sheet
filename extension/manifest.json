@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
-  "name": "YT Lists — searchable save widget",
-  "version": "3.0.0",
+  "name": "YT Better Playlist Sheet",
+  "version": "3.0.2",
   "description": "Adds a search box to YouTube's 'Save to playlist' dialog. Changes nothing else.",
   "content_scripts": [
     {

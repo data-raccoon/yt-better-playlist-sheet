@@ -1,4 +1,4 @@
-# YT Lists
+# YT Better Playlist Sheet
 
 Adds a search box to YouTube's native "Save to playlist" dialog in Microsoft
 Edge, so you don't have to scroll the full playlist list. It changes nothing
@@ -40,7 +40,7 @@ After updating the files, click **Reload** on the extension in
 ## Public distribution
 
 - **Release zip:** run `package.ps1` (PowerShell) to produce
-  `dist/yt-lists-<version>.zip` containing only `manifest.json`,
+  `dist/yt-better-playlist-sheet-<version>.zip` containing only `manifest.json`,
   `content.js`, and `icons/` — never the private key.
 - **Stable extension ID:** the manifest carries a fixed `key` (public part
   only). The matching private key (`extension/private-key.pem`) is gitignored
@@ -93,7 +93,7 @@ cannot be prevented. Pin a version in the changelog when you publish.
 1. `npm test` — automated smoke + behavioral suite must be green.
 2. Bump `version` in `extension/manifest.json` and `package.json`; add a
    `CHANGELOG.md` entry.
-3. `.\package.ps1` — build `dist/yt-lists-<version>.zip`.
+3. `.\package.ps1` — build `dist/yt-better-playlist-sheet-<version>.zip`.
 4. **Manual QA:** a human runs `QA.md` against the release zip in real Edge
    on live YouTube and fills in the sign-off log row (version, date, Edge
    version, result, notes). No release ships without a sign-off row.
@@ -109,7 +109,7 @@ collects no data, makes **no network requests**, and stores nothing.
 ```text
 LICENSE                   MIT
 CHANGELOG.md              version history
-package.ps1               builds dist/yt-lists-<version>.zip
+package.ps1               builds dist/yt-better-playlist-sheet-<version>.zip
 tests/smoke.test.mjs      node tests/smoke.test.mjs
 extension/manifest.json   MV3 manifest, fixed key, icons, content script
 extension/content.js      the search box, fail-silent

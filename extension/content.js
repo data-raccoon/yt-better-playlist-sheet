@@ -1,6 +1,6 @@
 "use strict";
 
-// YT Lists — content script.
+// YT Better Playlist Sheet — content script.
 // Adds a search box to YouTube's "Save to playlist" sheet. Nothing else:
 // ticking, closing, check state and every other page stay YouTube's own.
 // Best-effort against YouTube's DOM; fails silently.
@@ -9,7 +9,7 @@
   if (window.__ytlContentLoaded) return;
   window.__ytlContentLoaded = true;
   const VERSION = (typeof chrome !== "undefined" && chrome.runtime?.getManifest?.().version) || "?";
-  console.info(`[yt-lists] v${VERSION} loaded`);
+  console.info(`[yt-better-playlist-sheet] v${VERSION} loaded`);
 
   const FILTER_CLASS = "ytl-filter";
   // Rows are hidden through our own attribute, so YouTube's inline styles are
@@ -165,6 +165,19 @@
     }
   }
 
-  new MutationObserver(update).observe(document.documentElement, { childList: true, subtree: true });
+  // YouTube often fills a popup while it is hidden and then reveals it by
+  // changing only an attribute, so watch for that too. Style changes happen
+  // constantly elsewhere (e.g. the player), so ignore those outside popups.
+  const POPUP_SELECTOR = ["ytd-popup-container", "tp-yt-iron-dropdown", SHEET_SELECTOR, LEGACY_DIALOG]
+    .concat(GENERIC_DIALOGS)
+    .join(", ");
+  new MutationObserver((mutations) => {
+    if (mutations.some((m) => m.type === "childList" || m.target.matches(POPUP_SELECTOR))) update();
+  }).observe(document.documentElement, {
+    childList: true,
+    subtree: true,
+    attributes: true,
+    attributeFilter: ["style", "hidden"],
+  });
   update();
 })();

@@ -7,9 +7,9 @@ release in the sign-off log at the bottom.
 
 ## Debug diagnostics (when behavior regresses)
 
-The content script logs tagged `[yt-lists]` lines to the page console and logs
+The content script logs tagged `[yt-better-playlist-sheet]` lines to the page console and logs
 its version on load. To collect them: on a YouTube tab open DevTools (F12) →
-Console, filter for `[yt-lists]`, then click Save and tick a playlist. Paste
+Console, filter for `[yt-better-playlist-sheet]`, then click Save and tick a playlist. Paste
 the lines when reporting. Expected: `v<version> loaded` and nothing else.
 If you see `v` lower than the released version, the extension was not reloaded
 (edge://extensions → Reload).
@@ -32,7 +32,7 @@ changed area). After a green release, re-baseline with
 
 ## Checklist
 
-Install from the **release zip** (extract `dist/yt-lists-<version>.zip`,
+Install from the **release zip** (extract `dist/yt-better-playlist-sheet-<version>.zip`,
 Load unpacked the extracted folder), not from the repo, so the packaged
 artifact is what gets validated.
 
